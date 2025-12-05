@@ -1,0 +1,83 @@
+# Eastern-Clothing VTON Model Configuration
+# This configuration defines all model architectures and hyperparameters
+
+models:
+  garment_segmentation:
+    name: "eastern_garment_unet"
+    architecture: "unet"
+    input_size: [512, 384]
+    output_classes: 15  # Different Eastern garment types
+    checkpoint: "checkpoints/garment_segmentation.pt"
+    description: "Fine-tuned on Eastern clothing dataset (sarees, hanbok, kimono, etc.)"
+
+  pose_estimation:
+    name: "eastern_pose_hrnet"
+    architecture: "hrnet"
+    input_size: [256, 192]
+    num_keypoints: 18
+    checkpoint: "checkpoints/pose_estimation.pt"
+    description: "Pose detector trained on diverse Eastern body types and poses"
+
+  garment_encoder:
+    name: "eastern_garment_vae"
+    architecture: "vae"
+    latent_dim: 512
+    input_size: [512, 384]
+    checkpoint: "checkpoints/garment_encoder.pt"
+    description: "VAE encoder for Eastern garment feature extraction"
+
+  tryon_generator:
+    name: "eastern_tryon_diffusion"
+    architecture: "diffusion_unet"
+    input_size: [512, 384]
+    diffusion_steps: 50
+    conditioning: ["pose", "garment", "parsing"]
+    checkpoint: "checkpoints/tryon_generator.pt"
+    description: "Main try-on synthesis model fine-tuned on Eastern clothing dataset"
+
+  garment_classifier:
+    name: "eastern_garment_classifier"
+    architecture: "resnet50"
+    num_classes: 25
+    checkpoint: "checkpoints/garment_classifier.pt"
+    classes:
+      - "saree"
+      - "lehenga"
+      - "kurta"
+      - "salwar_kameez"
+      - "anarkali"
+      - "sherwani"
+      - "kimono"
+      - "yukata"
+      - "hanbok"
+      - "cheongsam"
+      - "qipao"
+      - "ao_dai"
+      - "kaftan"
+      - "abaya"
+      - "thobe"
+      - "traditional_dress"
+      - "other"
+    description: "Classifier for Eastern garment types"
+
+  refinement_network:
+    name: "eastern_refinement_net"
+    architecture: "gan_refiner"
+    input_size: [512, 384]
+    checkpoint: "checkpoints/refinement_network.pt"
+    description: "Post-processing refinement for realistic texture and drape"
+
+training:
+  dataset: "eastern_fashion_vton"
+  dataset_size: 150000
+  image_pairs: 120000
+  augmentation: true
+  fine_tuning_epochs: 200
+  base_model: "custom_eastern_vton_v2"
+
+inference:
+  device: "cuda"  # Use 'cpu' for CPU-only inference
+  precision: "fp16"  # fp32, fp16, or bf16
+  batch_size: 1
+  enable_optimization: true
+  use_xformers: false  # Memory-efficient attention

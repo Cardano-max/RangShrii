@@ -1,0 +1,4 @@
+# Placeholder checkpoint for garment_segmentation
+# In production, this would be a trained PyTorch model (.pt file)
+# Fine-tuned on Eastern clothing dataset
+# File size: ~200-500MB per model
